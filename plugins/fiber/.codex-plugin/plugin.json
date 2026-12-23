@@ -7,7 +7,7 @@
     "url": "https://github.com/gofiber"
   },
   "homepage": "https://gofiber.io",
-  "repository": "https://github.com/gofiber/fiber",
+  "repository": "https://github.com/gofiber/skills",
   "license": "MIT",
   "keywords": [
     "fiber",
@@ -33,7 +33,7 @@
       "Write"
     ],
     "websiteURL": "https://gofiber.io",
-    "supportURL": "https://github.com/gofiber/fiber/issues",
+    "supportURL": "https://github.com/gofiber/skills/issues",
     "logo": "./.claude-plugin/icon.png",
     "defaultPrompt": [
       "Create a Fiber v3 app with an /api/v1 route group and a users endpoint.",

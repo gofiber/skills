@@ -5,12 +5,38 @@
 
 Agent skills for [Fiber](https://github.com/gofiber/fiber): guidance that coding agents load while they work on a Fiber v3 application, so that they use the current API instead of v2 or Express patterns.
 
-The first skills cover routing, middleware, the request context and the migration from v2. They are moving here from [gofiber/fiber#5053](https://github.com/gofiber/fiber/pull/5053).
+## Installation
+
+Claude Code:
+
+```bash
+claude plugin marketplace add gofiber/skills
+claude plugin install fiber@fiber
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add gofiber/skills
+codex plugin add fiber@fiber
+```
+
+Other agents can read the files in [`plugins/fiber/skills/`](plugins/fiber/skills/) directly.
+
+## Skills
+
+| Skill | Covers |
+| --- | --- |
+| [fiber-app-routing](plugins/fiber/skills/fiber-app-routing/SKILL.md) | Creating an app, routes, parameters, constraints, groups, static files and `app.Test` |
+| [fiber-middleware](plugins/fiber/skills/fiber-middleware/SKILL.md) | Writing middleware, the built-in packages, reading their data and running behind a proxy |
+| [fiber-context](plugins/fiber/skills/fiber-context/SKILL.md) | Reading requests, writing responses, `context.Context`, binding and validation |
+| [fiber-v2-migration](plugins/fiber/skills/fiber-v2-migration/SKILL.md) | Migrating from v2, by hand or with the Fiber CLI |
 
 ## Contributing
 
 - Write skills against the latest Fiber release and link to [docs.gofiber.io](https://docs.gofiber.io) for details rather than copying it.
-- Go examples have to compile.
+- CI type-checks every Go example against the Fiber release in `tests/go.mod`. A snippet may leave out imports and names the reader supplies.
+- When you change a skill, bump `version` in both `plugin.json` files.
 - When a change in Fiber, contrib or storage makes a skill wrong, please open an issue or a pull request here.
 
 The [contributing guide](https://github.com/gofiber/.github/blob/main/CONTRIBUTING.md) of the organization applies as well.
