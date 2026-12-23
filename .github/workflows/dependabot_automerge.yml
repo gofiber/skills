@@ -12,8 +12,9 @@ jobs:
   automerge:
     uses: gofiber/.github/.github/workflows/dependabot-automerge.yml@main
     with:
-      match_pattern: '^actionlint /'
+      match_pattern: '^examples|^actionlint /'
       required_checks: |
+        gomod: ^examples
         github-actions: ^actionlint /
     secrets:
       github-token: ${{ secrets.PR_TOKEN }}

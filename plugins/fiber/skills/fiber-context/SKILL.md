@@ -101,7 +101,9 @@ type CreateUser struct {
 type CreateUserQuery struct {
     Org int `query:"org"`
 }
+```
 
+```go
 app.Post("/users", func(c fiber.Ctx) error {
     var body CreateUser
     if err := c.Bind().Body(&body); err != nil {
