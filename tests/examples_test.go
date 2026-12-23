@@ -24,6 +24,7 @@ const fiberPath = "github.com/gofiber/fiber/v3"
 
 var (
 	goBlock  = regexp.MustCompile("(?s)```go\n(.*?)```")
+	goFence  = regexp.MustCompile("(?m)^[ \t]*(```+|~~~+)[ \t]*go")
 	goImport = regexp.MustCompile(`(?m)^import .*$`)
 	// A snippet may leave out what the reader has to supply, such as a handler or a variable it does not use.
 	incomplete = regexp.MustCompile(`^undefined: \w+$|^declared and not used: |^missing return$`)
@@ -53,7 +54,11 @@ func TestExamples(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, block := range goBlock.FindAllSubmatchIndex(text, -1) {
+		blocks := goBlock.FindAllSubmatchIndex(text, -1)
+		if n := len(goFence.FindAll(text, -1)); n != len(blocks) {
+			t.Errorf("%s: only %d of %d Go examples are fenced with ```go and a newline", file, len(blocks), n)
+		}
+		for _, block := range blocks {
 			line := 1 + strings.Count(string(text[:block[2]]), "\n")
 			name := fmt.Sprintf("%s:%d", filepath.Base(filepath.Dir(file)), line)
 			t.Run(name, func(t *testing.T) {
@@ -81,10 +86,19 @@ func check(fset *token.FileSet, imp types.Importer, name, code string) []string 
 	}
 	addImports(file)
 
+	// The name before a dot is most likely a package, so it has to exist.
+	qualifier := map[token.Pos]bool{}
+	ast.Inspect(file, func(n ast.Node) bool {
+		if sel, ok := n.(*ast.SelectorExpr); ok {
+			qualifier[sel.X.Pos()] = true
+		}
+		return true
+	})
+
 	var problems []string
 	conf := types.Config{Importer: imp, Error: func(err error) {
-		if msg := err.(types.Error).Msg; !incomplete.MatchString(msg) {
-			problems = append(problems, msg)
+		if e := err.(types.Error); qualifier[e.Pos] || !incomplete.MatchString(e.Msg) {
+			problems = append(problems, e.Msg)
 		}
 	}}
 	_, _ = conf.Check(name, fset, []*ast.File{file}, nil)
