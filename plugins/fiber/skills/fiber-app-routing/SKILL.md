@@ -123,7 +123,7 @@ app.Get("/*", static.New("./public"))
 
 ## Errors
 
-Handlers return errors and Fiber passes them to the error handler. `fiber.NewError(fiber.StatusNotFound, "user not found")` and the predefined errors such as `fiber.ErrNotFound` carry a status. Set a custom handler with `fiber.Config{ErrorHandler: func(c fiber.Ctx, err error) error { ... }}`. Panics are not recovered unless `recover.New()` is registered.
+Handlers return errors and Fiber passes them to the error handler. `fiber.NewError(fiber.StatusNotFound, "user not found")` and the predefined errors such as `fiber.ErrNotFound` carry a status. Set a custom handler with `fiber.Config{ErrorHandler: func(c fiber.Ctx, err error) error { ... }}`. Panics in Fiber handlers are not recovered unless `recover.New()` is registered.
 
 ## Testing
 

@@ -73,7 +73,7 @@ func main() {
 
 Notes on common packages:
 
-- `recover`: Fiber does not recover panics by default. Register `recover.New()` first so it wraps every later handler. `recover.Config{PanicHandler: ...}` chooses the error passed to the error handler.
+- `recover`: Fiber does not recover panics by default. Register `recover.New()` first so it wraps every later Fiber handler. `recover.Config{PanicHandler: ...}` chooses the error passed to the error handler. A panic in an adapted `net/http` handler normally does not get there: the adapter recovers it itself and returns an error, which answers 500.
 - `logger`: only routes registered after it are logged. `requestid.New()` registers the `${requestid}` tag.
 - `cors`: in v3 `AllowOrigins`, `AllowMethods`, `AllowHeaders` and `ExposeHeaders` are `[]string`, not comma separated strings.
 - `limiter`: defaults to 5 requests per minute per `c.IP()`. `limiter.Config{Max: 20, Expiration: time.Minute}` changes that. Behind a proxy, use the validated [proxy configuration](#proxy-and-client-ips) below before using `c.IP()` as a limiter key.

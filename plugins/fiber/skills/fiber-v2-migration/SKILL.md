@@ -8,7 +8,7 @@ description: Migrate selected Fiber v2 code by hand or upgrade a whole project w
 For a single handler or other scoped change, edit only the requested code. Do not run the whole-project migrator.
 
 - Use the `github.com/gofiber/fiber/v3` import and change `*fiber.Ctx` to `fiber.Ctx`.
-- Replace parser methods such as `c.BodyParser(&dst)` with `c.Bind().Body(&dst)`. Return any binding error.
+- Replace parser methods such as `c.BodyParser(&dst)` with `c.Bind().Body(&dst)`. Return a `*fiber.Error` as it is and map any other binding error to a client error such as 400, because the default error handler answers it with 500.
 - When relevant, replace `app.Mount(prefix, sub)` with `app.Use(prefix, sub)`, and `app.Static` with Fiber's [static middleware](https://docs.gofiber.io/middleware/static/).
 
 For a whole-project upgrade, use the official CLI from the app directory:
