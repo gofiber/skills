@@ -41,14 +41,8 @@ func TestExamples(t *testing.T) {
 		t.Fatalf("no skills found: %v", err)
 	}
 	fset := token.NewFileSet()
-	imp := importer.ForCompiler(fset, "gc", func(path string) (io.ReadCloser, error) {
-		out, err := exec.Command("go", "list", "-export", "-f", "{{.Export}}", path).Output()
-		if err != nil {
-			return nil, err
-		}
-		return os.Open(strings.TrimSpace(string(out)))
-	})
-
+	imp := newImporter(fset)
+	total := 0
 	for _, file := range files {
 		text, err := os.ReadFile(file)
 		if err != nil {
@@ -58,6 +52,7 @@ func TestExamples(t *testing.T) {
 		if n := len(goFence.FindAll(text, -1)); n != len(blocks) {
 			t.Errorf("%s: only %d of %d Go examples are fenced with ```go and a newline", file, len(blocks), n)
 		}
+		total += len(blocks)
 		for _, block := range blocks {
 			line := 1 + strings.Count(string(text[:block[2]]), "\n")
 			name := fmt.Sprintf("%s:%d", filepath.Base(filepath.Dir(file)), line)
@@ -68,6 +63,36 @@ func TestExamples(t *testing.T) {
 			})
 		}
 	}
+	if total == 0 {
+		t.Error("no Go examples found")
+	}
+}
+
+func TestCheck(t *testing.T) {
+	fset := token.NewFileSet()
+	imp := newImporter(fset)
+	for code, want := range map[string]string{
+		`app.Get("/", listUsers)`:          "", // the reader supplies the handler
+		`app.Use(loger.New())`:             "undefined: loger",
+		`app.Use(logger.Nonexistent())`:    "undefined: logger.Nonexistent",
+		`return c.SendString(user.Name)`:   "undefined: user", // a name before a dot has to be declared
+		`user := "x"; app.Get("/", user.)`: "expected selector",
+	} {
+		if got := strings.Join(check(fset, imp, "snippet", code), "; "); (want == "") != (got == "") || !strings.Contains(got, want) {
+			t.Errorf("%s: got %q, want %q", code, got, want)
+		}
+	}
+}
+
+// newImporter reads the export data of the build cache, which is much faster than type-checking the sources.
+func newImporter(fset *token.FileSet) types.Importer {
+	return importer.ForCompiler(fset, "gc", func(path string) (io.ReadCloser, error) {
+		out, err := exec.Command("go", "list", "-export", "-f", "{{.Export}}", path).Output()
+		if err != nil {
+			return nil, err
+		}
+		return os.Open(strings.TrimSpace(string(out)))
+	})
 }
 
 // check returns what is wrong with a block, which is a whole file, declarations or statements of a handler.
